@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:tflite_flutter/tflite_flutter.dart';
 
@@ -10,31 +11,43 @@ import '../../domain/entities/currency_result.dart';
 
 class TfliteCurrencyDatasource {
   Interpreter? _interpreter;
-  int _simCounter = 0;
-
-  final List<String> _labels = const [
-    'fcfa_500',
-    'fcfa_1000',
-    'fcfa_2000',
-    'fcfa_5000',
-    'fcfa_10000',
-  ];
-
+  List<String> _labels = const [];
   final Map<String, String> _labelToSpoken = const {
-    'fcfa_500': 'Five hundred francs CFA',
-    'fcfa_1000': 'One thousand francs CFA',
-    'fcfa_2000': 'Two thousand francs CFA',
-    'fcfa_5000': 'Five thousand francs CFA',
-    'fcfa_10000': 'Ten thousand francs CFA',
+    'inr_10': 'Ten rupees',
+    'inr_20': 'Twenty rupees',
+    'inr_50': 'Fifty rupees',
+    'inr_100': 'One hundred rupees',
+    'inr_200': 'Two hundred rupees',
+    'inr_500': 'Five hundred rupees',
+    'inr_2000': 'Two thousand rupees',
   };
 
+  int _simCounter = 0;
+
   Future<void> init() async {
+    _labels = await _loadLabels();
     if (AppConstants.simulated) return;
+
     try {
       _interpreter = await Interpreter.fromAsset(AppConstants.currencyModelAsset);
+      debugPrint('Currency TFLite model loaded: ${AppConstants.currencyModelAsset}');
     } catch (e) {
       debugPrint('Currency model load failed; using simulation: $e');
       _interpreter = null;
+    }
+  }
+
+  Future<List<String>> _loadLabels() async {
+    try {
+      final data = await rootBundle.loadString(AppConstants.currencyLabelsAsset);
+      return data
+          .split('\n')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+    } catch (_) {
+      // Fallback: default INR denomination labels if asset not yet bundled.
+      return _labelToSpoken.keys.toList();
     }
   }
 
@@ -81,7 +94,7 @@ class TfliteCurrencyDatasource {
         underExposed: underExposed,
       );
     }
-    final label = _labels[maxIdx];
+    final label = maxIdx < _labels.length ? _labels[maxIdx] : 'unknown';
     return CurrencyResult(
       success: true,
       label: label,
@@ -124,7 +137,9 @@ class TfliteCurrencyDatasource {
 
   CurrencyResult _simulate({bool lowConfidence = false}) {
     _simCounter++;
-    final label = _labels[_simCounter % _labels.length];
+    final label = _labels.isNotEmpty
+        ? _labels[_simCounter % _labels.length]
+        : 'inr_100';
     final confidence = lowConfidence ? 0.62 : 0.91;
     if (confidence < AppConstants.currencyConfidenceThreshold) {
       return CurrencyResult(success: false, confidence: confidence);

@@ -58,9 +58,9 @@ class _CurrencyViewState extends State<_CurrencyView> {
                 children: [
                   // Instructions — always visible, read by TalkBack on focus
                   Semantics(
-                    label: 'Hold a CFA franc banknote flat in front of the camera, then press the button.',
+                    label: 'Hold an Indian rupee banknote flat in front of the camera, then press the button.',
                     child: Text(
-                      'Hold a CFA banknote flat in front of the camera, then press Identify.',
+                      'Hold an Indian rupee note flat in front of the camera, then press Identify.',
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                   ),
@@ -69,7 +69,7 @@ class _CurrencyViewState extends State<_CurrencyView> {
                   Semantics(
                     button: true,
                     label: 'Identify money',
-                    hint: 'Takes a photo and identifies the CFA franc denomination',
+                    hint: 'Takes a photo and identifies the Indian rupee denomination',
                     enabled: !isBusy,
                     child: ElevatedButton.icon(
                       onPressed: isBusy

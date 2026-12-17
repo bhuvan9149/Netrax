@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
+﻿import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 /// Safety-first TTS wrapper.
 ///
-/// Critical obstacle alerts interrupt scene/OCR reading, matching the NOVA
+/// Critical obstacle alerts interrupt scene/OCR reading, matching the NetraX
 /// requirement that safety output has higher priority than normal speech.
 enum TtsPriority { critical, high, normal, low }
 
@@ -11,7 +11,8 @@ class TtsService {
   final FlutterTts _tts;
   TtsPriority? _currentPriority;
   double _currentRate = 0.75;   // Natural, clear rate for BVI users (SRS NFR-35)
-  String _currentLanguage = 'en-CM';
+  String _currentLanguage = 'en';
+  String? _lastSpokenText;
 
   TtsService({FlutterTts? flutterTts}) : _tts = flutterTts ?? FlutterTts();
 
@@ -42,6 +43,7 @@ class TtsService {
     try {
       if (shouldInterrupt) await _tts.stop();
       _currentPriority = priority;
+      _lastSpokenText = text;
       await _tts.speak(text);
     } catch (e) {
       debugPrint('TTS speak failed: $text ($e)');
@@ -76,4 +78,6 @@ class TtsService {
 
   String get currentLanguage => _currentLanguage;
   double get currentRate => _currentRate;
+  String? get lastSpokenText => _lastSpokenText;
 }
+

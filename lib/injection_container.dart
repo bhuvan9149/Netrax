@@ -89,7 +89,7 @@ Future<void> configureDependencies() async {
   getIt.registerLazySingleton(() => SceneRemoteDatasource(getIt<DioClient>().client));
   getIt.registerLazySingleton<SceneRepository>(() => SceneRepositoryImpl(getIt()));
   getIt.registerLazySingleton(() => DescribeSceneUseCase(getIt()));
-  getIt.registerFactory(() => SceneBloc(getIt(), getIt(), getIt(), getIt(), getIt()));
+  getIt.registerFactory(() => SceneBloc(getIt(), getIt(), getIt(), getIt(), getIt(), getIt()));
 
   // MOD-04 currency detection.
   final currencyDs = TfliteCurrencyDatasource();

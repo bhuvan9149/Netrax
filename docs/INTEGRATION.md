@@ -1,4 +1,4 @@
-# NOVA Mobile Integration Notes
+﻿# NetraX Integration Notes
 
 ## 1. Connect real TFLite models
 
@@ -9,7 +9,7 @@
 ```bash
 flutter clean
 flutter pub get
-flutter run --dart-define=NOVA_SIMULATED=false
+flutter run --dart-define=NETRAX_SIMULATED=false
 ```
 
 ## 2. Obstacle detection model output
@@ -27,13 +27,11 @@ If your exported YOLOv8n TFLite file returns `[1, 84, 2100]` or similar, replace
 
 ## 3. Currency model output
 
-The currency classifier expects one output vector with five probabilities:
+The currency classifier expects one output vector with probabilities for Indian rupee denominations:
 
 ```text
-[fcfa_500, fcfa_1000, fcfa_2000, fcfa_5000, fcfa_10000]
+[inr_10, inr_20, inr_50, inr_100, inr_200, inr_500, inr_2000]
 ```
-
-Confidence threshold is `0.85`, matching the SRS.
 
 ## 4. Backend endpoints expected
 
@@ -52,3 +50,4 @@ POST /logs/feedback/sync
 - Scene description sends a compressed still frame only after explicit user request.
 - Face recognition sends detected face crops only when the gallery exceeds 20 contacts.
 - No raw frames are persisted by the mobile side.
+

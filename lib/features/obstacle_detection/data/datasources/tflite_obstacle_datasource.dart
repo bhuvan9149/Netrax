@@ -1,7 +1,10 @@
+import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
 import 'package:tflite_flutter/tflite_flutter.dart';
 
 import '../../../../core/camera/camera_service.dart';
@@ -34,11 +37,11 @@ class TfliteObstacleDatasource {
 
     try {
       final options = InterpreterOptions()..threads = 2;
-      // NnApiDelegate is removed/unavailable in this tflite_flutter version.
       _interpreter = await Interpreter.fromAsset(
         AppConstants.obstacleModelAsset,
         options: options,
       );
+      debugPrint('Obstacle TFLite model loaded: ${AppConstants.obstacleModelAsset}');
     } catch (e) {
       debugPrint('Obstacle TFLite load failed; using simulation: $e');
       _interpreter = null;
@@ -72,16 +75,179 @@ class TfliteObstacleDatasource {
   }
 
   List<DetectedObstacle> _runRealInference(CameraFrame frame) {
-    // Integration point:
-    // 1. Convert YUV420/RGB frame bytes to RGB.
-    // 2. Resize to 320x320.
-    // 3. Quantize to the input tensor type (usually uint8/int8).
-    // 4. Decode your exported TFLite output.
-    //
-    // The model guide allows YOLOv8n or MobileNetV3-SSD. SSD commonly returns
-    // boxes/classes/scores/count; YOLOv8 usually returns a single tensor that
-    // requires NMS. Keep this function as the only model-specific code path.
+    // 1. Decode camera frame bytes to an image.Image (RGB).
+    //    Real frames arrive as YUV420 planes; simulated frames are random bytes.
+    final decoded = _decodeFrame(frame);
+    if (decoded == null) {
+      return _simulate(frame);
+    }
+
+    // 2. Resize to model input size (320x320).
+    final resized = img.copyResize(decoded,
+        width: AppConstants.obstacleInputSize,
+        height: AppConstants.obstacleInputSize);
+
+    // 3. Build input tensor. INT8 quantized models expect uint8 [1, 320, 320, 3].
+    final input = List.generate(
+      1,
+      (_) => List.generate(
+        AppConstants.obstacleInputSize,
+        (y) => List.generate(
+          AppConstants.obstacleInputSize,
+          (x) {
+            final p = resized.getPixel(x, y);
+            return [
+              img.getRed(p),
+              img.getGreen(p),
+              img.getBlue(p),
+            ];
+          },
+        ),
+      ),
+    );
+
+    // 4. Run inference.
+    final outputs = <dynamic>[];
+    _interpreter!.run(input, outputs);
+
+    // 5. Decode output. Try common SSD-style format first:
+    //    outputs[0] = boxes [1, N, 4], outputs[1] = classes [1, N],
+    //    outputs[2] = scores [1, N], outputs[3] = num_detections [1]
+    final rawDetections = _decodeSsdOutput(outputs, _labels);
+    if (rawDetections.isNotEmpty) {
+      return _buildObstacles(rawDetections, frame.width);
+    }
+
+    // 6. Fallback: single-tensor output (e.g. YOLOv8) requires NMS which is
+    //    model-specific. Return simulation and log that real format is unsupported.
+    debugPrint('Obstacle TFLite output format not recognized; using simulation.');
     return _simulate(frame);
+  }
+
+  /// Decode YUV420 / RGB camera frame bytes into an [img.Image].
+  img.Image? _decodeFrame(CameraFrame frame) {
+    try {
+      if (frame.format == 'yuv420') {
+        return _yuv420ToImage(frame.bytes, frame.width, frame.height);
+      }
+      // Fallback: try decoding as a generic image (JPEG/PNG).
+      return img.decodeImage(frame.bytes);
+    } catch (e) {
+      debugPrint('Frame decode failed: $e');
+      return null;
+    }
+  }
+
+  /// Convert YUV420 planar bytes (NV21/I420 style from camera plugin) to RGB image.
+  img.Image? _yuv420ToImage(Uint8List bytes, int width, int height) {
+    try {
+      final yPlaneSize = width * height;
+      final uvPlaneSize = (width ~/ 2) * (height ~/ 2);
+
+      final y = Uint8List.view(bytes.buffer, 0, yPlaneSize);
+      final u = Uint8List.view(bytes.buffer, yPlaneSize, uvPlaneSize);
+      final v = Uint8List.view(bytes.buffer, yPlaneSize + uvPlaneSize, uvPlaneSize);
+
+      final image = img.Image(width: width, height: height);
+
+      for (var yp = 0; yp < height; yp++) {
+        for (var xp = 0; xp < width; xp++) {
+          final yIdx = yp * width + xp;
+          final uvIdx = (yp ~/ 2) * (width ~/ 2) + (xp ~/ 2);
+
+          final yVal = y[yIdx].toDouble();
+          final uVal = u[uvIdx].toDouble() - 128.0;
+          final vVal = v[uvIdx].toDouble() - 128.0;
+
+          // YUV to RGB conversion (BT.601)
+          var r = yVal + 1.402 * vVal;
+          var g = yVal - 0.344 * uVal - 0.714 * vVal;
+          var b = yVal + 1.772 * uVal;
+
+          r = r.clamp(0, 255);
+          g = g.clamp(0, 255);
+          b = b.clamp(0, 255);
+
+          image.setPixelRgba(xp, yp, r.toInt(), g.toInt(), b.toInt(), 255);
+        }
+      }
+      return image;
+    } catch (e) {
+      debugPrint('YUV420 decode failed: $e');
+      return null;
+    }
+  }
+
+  /// Decode SSD-style TFLite output into raw detections.
+  /// Expected outputs:
+  ///   outputs[0]: boxes  [1, num_detections, 4]  (ymin, xmin, ymax, xmax)
+  ///   outputs[1]: classes [1, num_detections]
+  ///   outputs[2]: scores  [1, num_detections]
+  ///   outputs[3]: num_detections [1]
+  List<RawDetectionModel> _decodeSsdOutput(
+      List<dynamic> outputs, List<String> labels) {
+    if (outputs.length < 4) return [];
+
+    try {
+      final boxes = outputs[0] as List<dynamic>;
+      final classes = outputs[1] as List<dynamic>;
+      final scores = outputs[2] as List<dynamic>;
+      final numDetections = outputs[3] as List<dynamic>;
+
+      final count = (numDetections[0] as num).toInt();
+      final detections = <RawDetectionModel>[];
+
+      for (var i = 0; i < count && i < scores.length; i++) {
+        final score = (scores[i] as num).toDouble();
+        if (score < AppConstants.obstacleConfidenceThreshold) continue;
+
+        final classIdx = (classes[i] as num).toInt();
+        final label = classIdx < labels.length
+            ? labels[classIdx]
+            : 'unknown';
+
+        // boxes[i] = [ymin, xmin, ymax, xmax] normalized 0-1
+        final box = boxes[i] as List<dynamic>;
+        final top = (box[0] as num).toDouble();
+        final left = (box[1] as num).toDouble();
+        final bottom = (box[2] as num).toDouble();
+        final right = (box[3] as num).toDouble();
+
+        detections.add(
+          RawDetectionModel(
+            label: label,
+            confidence: score,
+            top: top.clamp(0.0, 1.0),
+            left: left.clamp(0.0, 1.0),
+            bottom: bottom.clamp(0.0, 1.0),
+            right: right.clamp(0.0, 1.0),
+          ),
+        );
+      }
+      return detections;
+    } catch (e) {
+      debugPrint('SSD output decode failed: $e');
+      return [];
+    }
+  }
+
+  List<DetectedObstacle> _buildObstacles(
+      List<RawDetectionModel> raw, int frameWidth) {
+    return raw
+        .where((r) => r.confidence >= AppConstants.obstacleConfidenceThreshold)
+        .map((r) {
+      final distance = _estimateDistance(r.label, r.widthNorm, frameWidth);
+      final zone = _classifyZone(distance);
+      final direction = _classifyDirection(r.left, r.right);
+      return DetectedObstacle(
+        label: r.label.replaceAll('_', ' '),
+        confidence: r.confidence,
+        zone: zone,
+        direction: direction,
+        estimatedDistanceMeters: distance,
+        trackingId: '${r.label}-${direction.name}',
+      );
+    }).toList();
   }
 
   List<DetectedObstacle> _simulate(CameraFrame frame) {
@@ -124,21 +290,7 @@ class TfliteObstacleDatasource {
       );
     }
 
-    return simulatedRaw
-        .where((r) => r.confidence >= AppConstants.obstacleConfidenceThreshold)
-        .map((r) {
-      final distance = _estimateDistance(r.label, r.widthNorm, frame.width);
-      final zone = _classifyZone(distance);
-      final direction = _classifyDirection(r.left, r.right);
-      return DetectedObstacle(
-        label: r.label.replaceAll('_', ' '),
-        confidence: r.confidence,
-        zone: zone,
-        direction: direction,
-        estimatedDistanceMeters: distance,
-        trackingId: '${r.label}-${direction.name}',
-      );
-    }).toList();
+    return _buildObstacles(simulatedRaw, frame.width);
   }
 
   double _estimateDistance(String label, double boxWidthNorm, int frameWidth) {

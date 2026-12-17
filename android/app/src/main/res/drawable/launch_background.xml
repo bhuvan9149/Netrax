@@ -1,12 +1,13 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Drishti AI launch splash screen -->
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- NetraX launch splash screen -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="#1B5E20" />
 
-    <!-- App icon centered on splash (replace @mipmap/ic_launcher with your Drishti AI icon) -->
+    <!-- App icon centered on splash (replace @mipmap/ic_launcher with your NetraX icon) -->
     <item>
         <bitmap
             android:gravity="center"
             android:src="@mipmap/ic_launcher" />
     </item>
 </layer-list>
+

@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -38,24 +38,25 @@ Future<void> main() async {
   }
 
   getIt<SyncService>().startWatching();
-  runApp(const NovaApp());
+  runApp(const NetraXApp());
 }
 
-/// Global navigator key — used to route voice commands from anywhere.
+/// Global navigator key â€” used to route voice commands from anywhere.
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-/// Current-page stop callback — each feature page registers its own.
+/// Current-page stop callback â€” each feature page registers its own.
 VoidCallback? globalStopCurrentOption;
 
-class NovaApp extends StatefulWidget {
-  const NovaApp({super.key});
+class NetraXApp extends StatefulWidget {
+  const NetraXApp({super.key});
 
   @override
-  State<NovaApp> createState() => _NovaAppState();
+  State<NetraXApp> createState() => _NetraXAppState();
 }
 
-class _NovaAppState extends State<NovaApp> {
+class _NetraXAppState extends State<NetraXApp> {
   late final StreamSubscription<VoiceCommand> _voiceSub;
+  String? _lastSpokenText;
 
   @override
   void initState() {
@@ -69,7 +70,9 @@ class _NovaAppState extends State<NovaApp> {
   void _startContinuousListening() {
     final svc = getIt<VoiceCommandService>();
     final lang = getIt<SettingsService>().language.value;
-    svc.startListening(localeId: lang.replaceAll('-', '_'));
+    // Map simple codes to speech_to_text locale IDs.
+    final localeId = lang == 'hi' ? 'hi_IN' : 'en_IN';
+    svc.startListening(localeId: localeId);
   }
 
   @override
@@ -134,14 +137,49 @@ class _NovaAppState extends State<NovaApp> {
         );
         _startContinuousListening();
         break;
+
+      case VoiceCommand.repeatTts:
+        final last = getIt<TtsService>().lastSpokenText;
+        if (last != null && last.isNotEmpty) {
+          getIt<TtsService>().speak(
+            last,
+            priority: TtsPriority.high,
+            interrupt: true,
+          );
+        } else {
+          getIt<TtsService>().speak(
+            'Nothing to repeat yet.',
+            priority: TtsPriority.normal,
+          );
+        }
+        _startContinuousListening();
+        break;
+
+      case VoiceCommand.setLanguageHindi:
+        await _setLanguage('hi', 'à¤­à¤¾à¤·à¤¾ à¤¹à¤¿à¤‚à¤¦à¥€ à¤®à¥‡à¤‚ à¤¬à¤¦à¤² à¤¦à¥€ à¤—à¤ˆ à¤¹à¥ˆ.');
+        break;
+
+      case VoiceCommand.setLanguageEnglish:
+        await _setLanguage('en', 'Language changed to English.');
+        break;
     }
+  }
+
+  Future<void> _setLanguage(String code, String announcement) async {
+    final settings = getIt<SettingsService>();
+    await settings.setLanguage(code);
+    await getIt<TtsService>().setLanguage(code);
+    await getIt<TtsService>().speak(announcement, priority: TtsPriority.high);
+    // Re-arm listening with the new locale.
+    await Future.delayed(const Duration(milliseconds: 1500));
+    _startContinuousListening();
   }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       navigatorKey: navigatorKey,
-      title: 'Drishti AI',
+      title: 'NetraX',
       debugShowCheckedModeBanner: false,
       theme: _buildTheme(),
       builder: (context, child) {
@@ -153,8 +191,8 @@ class _NovaAppState extends State<NovaApp> {
         );
         return MediaQuery(
           data: MediaQuery.of(context),
-          // ─── Wrap everything in a Stack so the floating camera overlay
-          //     appears above ALL pages without being per-page ───────────
+          // â”€â”€â”€ Wrap everything in a Stack so the floating camera overlay
+          //     appears above ALL pages without being per-page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
           child: Stack(
             children: [
               child!,
@@ -178,9 +216,9 @@ class _NovaAppState extends State<NovaApp> {
   }
 }
 
-// ════════════════════════════════════════════════════════════════════════════
-//  Floating draggable camera overlay — visible on every screen when enabled
-// ════════════════════════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+//  Floating draggable camera overlay â€” visible on every screen when enabled
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 class _FloatingCameraOverlay extends StatefulWidget {
   const _FloatingCameraOverlay();
 
@@ -322,7 +360,7 @@ class _FloatingCameraOverlayState extends State<_FloatingCameraOverlay>
   }
 }
 
-// ─── Camera preview widget that handles aspect ratio ─────────────────────────
+// â”€â”€â”€ Camera preview widget that handles aspect ratio â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 class _CameraPreviewWidget extends StatelessWidget {
   const _CameraPreviewWidget({required this.ctrl});
   final dynamic ctrl; // CameraController
@@ -353,9 +391,9 @@ class _CameraPreviewWidget extends StatelessWidget {
   }
 }
 
-// ════════════════════════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 //  Theme
-// ════════════════════════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 ThemeData _buildTheme() {
   const seedColour = Color(0xFF1B5E20);
 
@@ -437,3 +475,4 @@ ThemeData _buildTheme() {
     ),
   );
 }
+

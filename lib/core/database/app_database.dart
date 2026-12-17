@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
@@ -17,7 +17,7 @@ class AppDatabase {
 
   Future<void> init() async {
     final dir = await getApplicationDocumentsDirectory();
-    _file = File('${dir.path}/nova_local_queue.json');
+    _file = File('${dir.path}/netrax_local_queue.json');
     if (!(await _file!.exists())) {
       await _persist();
       return;
@@ -364,3 +364,4 @@ class EnrolledContactRow {
         'createdAt': createdAt.toIso8601String(),
       };
 }
+

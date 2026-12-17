@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
 import '../../../../core/settings/settings_service.dart';
 import '../../../../core/tts/tts_service.dart';
 import '../../../../injection_container.dart';
+import '../../data/datasources/mlkit_ocr_datasource.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -18,6 +20,7 @@ class _SettingsPageState extends State<SettingsPage> {
   // Local mirrors of notifier values for the setState pattern
   late double _rate;
   late String _language;
+  late int _ocrScript;
   late bool _debugCamera;
 
   @override
@@ -27,6 +30,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _tts = getIt<TtsService>();
     _rate = _settings.speechRate.value;
     _language = _settings.language.value;
+    _ocrScript = _settings.ocrScriptIndex.value;
     _debugCamera = _settings.debugCameraPreview.value;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -132,19 +136,56 @@ class _SettingsPageState extends State<SettingsPage> {
             // ─── Language ───────────────────────────────────────────────────
             const _SectionHeader('Language'),
             _LanguageOption(
-              code: 'en-CM',
+              code: 'en',
               displayName: 'English',
               selectedCode: _language,
               onSelect: (code) => _setLanguage(code, 'English selected.'),
             ),
             _LanguageOption(
-              code: 'fr-CM',
-              displayName: 'Français',
+              code: 'hi',
+              displayName: 'हिन्दी (Hindi)',
               selectedCode: _language,
-              onSelect: (code) => _setLanguage(code, 'Français sélectionné.'),
+              onSelect: (code) => _setLanguage(code, 'हिन्दी चुना गया.'),
             ),
 
             const SizedBox(height: 8),
+            const Divider(),
+
+            // ─── OCR Script ─────────────────────────────────────────────────
+            const _SectionHeader('Text Recognition Script'),
+            Semantics(
+              label: 'OCR script selection',
+              value: _ocrScript == 0 ? 'Latin (English)' : 'Devanagari (Hindi)',
+              hint: 'Choose the script for reading text from the camera',
+              toggled: _ocrScript == 1,
+              child: SwitchListTile(
+                title: const Text('Read Hindi (Devanagari) text'),
+                subtitle: const Text(
+                  'Enable to read Devanagari/Hindi text. Disable for English/Latin text.',
+                ),
+                secondary: const Icon(Icons.text_fields),
+                value: _ocrScript == 1,
+                onChanged: (val) async {
+                  final index = val ? 1 : 0;
+                  setState(() => _ocrScript = index);
+                  await _settings.setOcrScript(index);
+                  final ocrDs = getIt<MlKitOcrDatasource>();
+                  await ocrDs.setScript(
+                    index == 1
+                        ? TextRecognitionScript.devanagari
+                        : TextRecognitionScript.latin,
+                  );
+                  await _tts.speak(
+                    index == 1
+                        ? 'OCR script set to Devanagari for Hindi text.'
+                        : 'OCR script set to Latin for English text.',
+                    priority: TtsPriority.high,
+                  );
+                },
+              ),
+            ),
+
+            const SizedBox(height: 20),
             const Divider(),
 
             // ─── Developer / Debug ──────────────────────────────────────────
@@ -209,9 +250,11 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   void _readSettingsAloud() {
-    final langName = _language == 'fr-CM' ? 'Français' : 'English';
+    final langName = _language == 'hi' ? 'Hindi' : 'English';
+    final scriptName = _ocrScript == 0 ? 'Latin (English)' : 'Devanagari (Hindi)';
     _tts.speak(
       'Current settings: Speed $_rateLabel. Language $langName. '
+      'Text script $scriptName. '
       'Camera preview ${_debugCamera ? "on" : "off"}.',
       priority: TtsPriority.high,
       interrupt: true,

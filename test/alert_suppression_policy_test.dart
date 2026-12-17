@@ -1,6 +1,6 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nova_assistive/features/obstacle_detection/domain/entities/obstacle_detection_result.dart';
-import 'package:nova_assistive/features/obstacle_detection/domain/services/alert_suppression_policy.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:netrax_ai/features/obstacle_detection/domain/entities/obstacle_detection_result.dart';
+import 'package:netrax_ai/features/obstacle_detection/domain/services/alert_suppression_policy.dart';
 
 void main() {
   test('suppresses repeat alert for same obstacle within 2 seconds', () {
@@ -20,3 +20,4 @@ void main() {
     expect(policy.shouldAlert(obstacle, now.add(const Duration(seconds: 3))), isTrue);
   });
 }
+

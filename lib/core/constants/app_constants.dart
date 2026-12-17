@@ -1,14 +1,14 @@
-class AppConstants {
+﻿class AppConstants {
   AppConstants._();
 
   static const bool simulated = bool.fromEnvironment(
-    'NOVA_SIMULATED',
+    'NETRAX_SIMULATED',
     defaultValue: false,
   );
 
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://api.nova-assistive.cm',
+    defaultValue: '',
   );
 
   // Asset paths required by the mobile implementation guide.
@@ -17,7 +17,7 @@ class AppConstants {
   static const faceDetectionModelAsset = 'assets/models/face_detection_blazeface.tflite';
   static const faceEmbeddingModelAsset = 'assets/models/face_embedding_mobilefacenet.tflite';
   static const cocoLabelsAsset = 'assets/labels/coco_labels.txt';
-  static const cfaLabelsAsset = 'assets/labels/cfa_labels.txt';
+  static const currencyLabelsAsset = 'assets/labels/inr_labels.txt';
 
   // MOD-01 thresholds from SRS and implementation guide.
   static const obstacleInputSize = 320;
@@ -55,3 +55,4 @@ class ModuleIds {
   static const face = 'MOD-05';
   static const faceEmbed = 'MOD-05-embed';
 }
+

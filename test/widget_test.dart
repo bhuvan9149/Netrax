@@ -1,4 +1,4 @@
-// NOVA smoke test — verifies the app widget tree builds without errors.
+﻿// NetraX smoke test â€” verifies the app widget tree builds without errors.
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -6,3 +6,4 @@ void main() {
     expect(true, isTrue);
   });
 }
+

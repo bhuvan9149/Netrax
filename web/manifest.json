@@ -1,6 +1,6 @@
-{
-    "name": "nova_mobile",
-    "short_name": "nova_mobile",
+﻿{
+    "name": "netrax_ai",
+    "short_name": "netrax_ai",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
@@ -33,3 +33,4 @@
         }
     ]
 }
+

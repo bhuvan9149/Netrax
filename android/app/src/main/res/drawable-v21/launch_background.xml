@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Drishti AI launch splash screen (v21+) -->
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- NetraX launch splash screen (v21+) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="?android:colorBackground" />
 
@@ -9,3 +9,4 @@
             android:src="@mipmap/ic_launcher" />
     </item>
 </layer-list>
+

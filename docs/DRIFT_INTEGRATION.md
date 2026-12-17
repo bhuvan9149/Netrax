@@ -1,4 +1,4 @@
-# Drift/SQLite Integration Reference
+﻿# Drift/SQLite Integration Reference
 
 The app ships with a compile-ready JSON persistence adapter in `lib/core/database/app_database.dart` so your team can run the simulated build immediately.
 
@@ -52,6 +52,7 @@ class AppDatabase extends _$AppDatabase {
 
 LazyDatabase _openConnection() => LazyDatabase(() async {
   final dir = await getApplicationDocumentsDirectory();
-  return NativeDatabase.createInBackground(File(p.join(dir.path, 'nova.db')));
+  return NativeDatabase.createInBackground(File(p.join(dir.path, 'netrax.db')));
 });
 ```
+

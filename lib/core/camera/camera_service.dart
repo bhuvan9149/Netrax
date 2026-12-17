@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -134,7 +134,7 @@ class CameraService {
   Future<File?> captureStill() async {
     if (AppConstants.simulated || _controller?.value.isInitialized != true) {
       final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/nova_simulated_capture.jpg');
+      final file = File('${dir.path}/NETRAX_SIMULATED_capture.jpg');
       // Placeholder file. Simulated data sources do not decode it.
       await file.writeAsBytes(Uint8List.fromList([0, 1, 2, 3]));
       return file;
@@ -155,3 +155,4 @@ class CameraService {
     await _controller?.dispose();
   }
 }
+

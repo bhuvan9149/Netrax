@@ -1,4 +1,4 @@
-// Microsoft Visual C++ generated resource script.
+﻿// Microsoft Visual C++ generated resource script.
 //
 #pragma code_page(65001)
 #include "resource.h"
@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "nova_mobile" "\0"
+            VALUE "CompanyName", "com.netrax.visionassistant" "\0"
+            VALUE "FileDescription", "netrax_ai" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "nova_mobile" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "nova_mobile.exe" "\0"
-            VALUE "ProductName", "nova_mobile" "\0"
+            VALUE "InternalName", "netrax_ai" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 com.netrax.visionassistant. All rights reserved." "\0"
+            VALUE "OriginalFilename", "netrax_ai.exe" "\0"
+            VALUE "ProductName", "netrax_ai" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
@@ -119,3 +119,4 @@ END
 
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
+

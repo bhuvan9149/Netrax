@@ -1,0 +1,7 @@
+inr_10
+inr_20
+inr_50
+inr_100
+inr_200
+inr_500
+inr_2000

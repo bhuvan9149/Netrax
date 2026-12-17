@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../../core/constants/app_constants.dart';
@@ -21,8 +21,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       getIt<TtsService>().speak(
-        'Welcome to Drishti AI, your offline-first vision and voice assistant. '
-        'Drishti AI helps you navigate your environment, read text, identify money, '
+        'Welcome to NetraX, your offline-first vision and voice assistant. '
+        'NetraX helps you navigate your environment, read text, identify money, '
         'recognise faces, and describe scenes. '
         'Press the button at the bottom of the screen to enter the main menu.',
         priority: TtsPriority.high,
@@ -62,14 +62,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ─── Logo / Title area ───────────────────────────────────────────
+              // â”€â”€â”€ Logo / Title area â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                       Semantics(
                         header: true,
-                        label: 'Drishti AI – Vision and Voice Assistant',
+                        label: 'NetraX â€“ Vision and Voice Assistant',
                         child: Column(
                           children: [
                             Icon(
@@ -79,7 +79,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             ),
                             const SizedBox(height: 20),
                             Text(
-                              'Drishti AI',
+                              'NetraX',
                               textAlign: TextAlign.center,
                               style: Theme.of(context)
                                   .textTheme
@@ -99,7 +99,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     ),
                     const SizedBox(height: 32),
 
-                    // ─── Feature chips ─────────────────────────────────────────
+                    // â”€â”€â”€ Feature chips â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                     const ExcludeSemantics(
                       child: Wrap(
                         spacing: 8,
@@ -118,13 +118,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 ),
               ),
 
-              // ─── Replay welcome button ───────────────────────────────────────
+              // â”€â”€â”€ Replay welcome button â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
               Semantics(
                 button: true,
                 label: 'Replay welcome message',
                 child: OutlinedButton.icon(
                   onPressed: () => getIt<TtsService>().speak(
-                    'Welcome to Drishti AI. Press the button below to enter the main menu.',
+                    'Welcome to NetraX. Press the button below to enter the main menu.',
                     priority: TtsPriority.high,
                     interrupt: true,
                   ),
@@ -136,7 +136,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
               const SizedBox(height: 12),
 
-              // ─── CTA ─────────────────────────────────────────────────────────
+              // â”€â”€â”€ CTA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
               Semantics(
                 button: true,
                 label: 'Enter main menu',
@@ -146,7 +146,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   icon: _requesting 
                       ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.home),
-                  label: Text(_requesting ? 'Requesting Permissions…' : 'Go to main menu'),
+                  label: Text(_requesting ? 'Requesting Permissionsâ€¦' : 'Go to main menu'),
                   style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
                 ),
               ),
@@ -172,3 +172,4 @@ class _FeatureChip extends StatelessWidget {
     );
   }
 }
+

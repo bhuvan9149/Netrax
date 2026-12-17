@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
@@ -35,7 +35,7 @@ class _HomeMenuPageState extends State<HomeMenuPage> with WidgetsBindingObserver
       hint: 'Option 3. Describes what the camera sees. Requires internet.'),
     _MenuItem(number: 4, title: 'Identify Money',
       icon: Icons.payments_rounded, route: '/currency',
-      hint: 'Option 4. Identifies CFA franc banknotes.'),
+      hint: 'Option 4. Identifies Indian rupee banknotes.'),
     _MenuItem(number: 5, title: 'Recognize Faces',
       icon: Icons.face_rounded, route: '/faces',
       hint: 'Option 5. Recognizes and names enrolled contacts.'),
@@ -126,7 +126,7 @@ class _HomeMenuPageState extends State<HomeMenuPage> with WidgetsBindingObserver
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Drishti AI'),
+        title: const Text('NetraX'),
         actions: [
           Semantics(
             button: true,
@@ -142,10 +142,10 @@ class _HomeMenuPageState extends State<HomeMenuPage> with WidgetsBindingObserver
       body: SafeArea(
         child: Column(
           children: [
-            // ── Live camera strip ────────────────────────────────────────────
+            // â”€â”€ Live camera strip â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             // _CameraStrip(),
 
-            // ── Numbered menu grid ────────────────────────────────────────────
+            // â”€â”€ Numbered menu grid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
@@ -175,7 +175,7 @@ class _HomeMenuPageState extends State<HomeMenuPage> with WidgetsBindingObserver
         ),
       ),
 
-      // ── Big mic FAB ──────────────────────────────────────────────────────
+      // â”€â”€ Big mic FAB â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: Semantics(
         button: true,
@@ -206,7 +206,7 @@ class _HomeMenuPageState extends State<HomeMenuPage> with WidgetsBindingObserver
   }
 }
 
-// ─── Animated menu card ────────────────────────────────────────────────────────
+// â”€â”€â”€ Animated menu card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 class _MenuCard extends StatefulWidget {
   const _MenuCard({required this.item, required this.cs, required this.tt, required this.onTap});
   final _MenuItem item;
@@ -295,7 +295,7 @@ class _MenuCardState extends State<_MenuCard> with SingleTickerProviderStateMixi
   }
 }
 
-// ─── Live camera strip ─────────────────────────────────────────────────────────
+// â”€â”€â”€ Live camera strip â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 class _CameraStrip extends StatefulWidget {
   @override
   State<_CameraStrip> createState() => _CameraStripState();
@@ -322,7 +322,7 @@ class _CameraStripState extends State<_CameraStrip> {
         });
       }
     } catch (_) {
-      // camera not available in tests / emulators — hide strip silently
+      // camera not available in tests / emulators â€” hide strip silently
     }
   }
 
@@ -376,7 +376,7 @@ class _CameraStripState extends State<_CameraStrip> {
   }
 }
 
-// ─── Data class ────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Data class â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 class _MenuItem {
   final int number;
   final String title;
@@ -392,3 +392,4 @@ class _MenuItem {
     required this.hint,
   });
 }
+
